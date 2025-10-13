@@ -2,7 +2,9 @@
 
 const { nav_links, base } = Astro.props;
   
-const {footer_title, footer_description, footer_text, phone, email, address, work_hours, client} = base
+const {footer_title, footer_description, footer_text, phone, email, address, work_hours, client, privacy} = base
+
+import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 
 ---
 
@@ -64,6 +66,6 @@ const {footer_title, footer_description, footer_text, phone, email, address, wor
 
   <div class="layout mt-6 border-t-2 border-main-light pt-4 text-center text-main-light flex flex-col xl:flex-row justify-between">
     <p>{footer_text}</p>
-    <a href="#">Политика конфиденциальности</a>
+    <StoryblokComponent classes="xl:inline-block hidden" blok={privacy[0]} />
   </div>
 </footer>
