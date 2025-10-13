@@ -40,7 +40,7 @@ import Button from './Button.astro'
 
       <!-- CTA + телефон (desktop) -->
       <div class="hidden lg:flex items-center gap-12">
-        <Button href="#contacts" style="transperent font-semibold">Связаться</Button>
+        <Button href={{url: "#contacts"}} style="transperent font-semibold">Связаться</Button>
         <a href={`tel:${phone.replace(/\s+/g, '')}`} class="font-semibold text-main-dark">{phone}</a>
       </div>
     </div>

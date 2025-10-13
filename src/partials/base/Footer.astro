@@ -38,7 +38,7 @@ const {footer_title, footer_description, footer_text, phone, email, address, wor
         <span class="font-bold underline underline-offset-2">Клиенту</span>
         <ul>
           {
-            client.map(item => <li><a href={item.link.cashed_url || '/'}>{item.label}</a></li>)
+            client.map(item => <li><a href={item.link.cached_url || '/'}>{item.label}</a></li>)
           }
         </ul>
       </div>
