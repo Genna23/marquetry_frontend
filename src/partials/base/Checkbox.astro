@@ -41,7 +41,7 @@ const {
   <!-- Визуальная коробка чекбокса -->
   <span
     aria-hidden="true"
-    class="relative grid h-5 w-5 place-content-center rounded-md
+    class="relative grid shrink-0 peer-checked:[&>svg]:opacity-100 peer-checked:[&>svg]:scale-100 h-5 w-5 place-content-center rounded-md
            border border-gray-300 bg-white 
            transition
            peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-blue-600
@@ -71,11 +71,8 @@ const {
 </label>
 
 <!-- Устанавливаем .indeterminate на инпут, если нужно -->
-<script is:inline>
-  document.addEventListener('DOMContentLoaded', () => {
-    const input = document.getElementById(<?= JSON.stringify(id) ?>);
-    if (input && input.dataset.indeterminate === 'true') {
-      input.indeterminate = true;
-    }
+<script>
+  document.querySelectorAll<HTMLInputElement>('input[data-indeterminate="true"]').forEach(input => {
+    input.indeterminate = true;
   });
 </script>

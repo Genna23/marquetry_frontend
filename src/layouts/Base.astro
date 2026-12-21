@@ -1,9 +1,10 @@
 ---
+import { imageUrl } from "../lib/picture";
 import Footer from "../partials/base/Footer.astro"
 import Navbar from "../partials/base/Navbar.astro"
 import "../styles/global.css"
 
-const { title = 'Маркетри', description, image, nav_links = [], logo, phone, base } = Astro.props
+const { heroImage, title = 'Маркетри', description, image, nav_links = [], logo, phone, base } = Astro.props
 
 const siteUrl = 'https://www.yoursite.com'; 
 
@@ -12,6 +13,14 @@ const siteUrl = 'https://www.yoursite.com';
  <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {heroImage && (
+    <>
+      <link rel="preload" as="image" fetchpriority="high" media="(max-width: 640px)" href={imageUrl(heroImage, 960)} />
+      <link rel="preload" as="image" fetchpriority="high" media="(width > 640px)" href={imageUrl(heroImage, 1920)} />
+    </>
+  )}
+  <link rel="preload" href="/fonts/Anticva-Regular.woff" as="font" type="font/woff" crossorigin="anonymous">
+  <link rel="preload" href="/fonts/montserrat/Montserrat.woff" as="font" type="font/woff" crossorigin="anonymous">
   <title>{title}</title>
   <meta name="description" content={description || 'Default description if none provided'}>
   <meta name="yandex-verification" content="e1194e1ee6a67851" />

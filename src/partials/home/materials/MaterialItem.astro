@@ -1,15 +1,14 @@
 ---
 
-import { Picture } from "astro:assets"
 import getPictureValues from "../../../lib/picture"
 
 const {image, title, text_style} = Astro.props
 
 ---
 
-<div class="relative rounded-2xl overflow-hidden w-full h-98">
+<div class="relative rounded-2xl overflow-hidden w-full aspect-[5/4]">
   <!-- Фото -->
-  <Picture {...getPictureValues(image)} class="w-full cover block" />
+  <img {...getPictureValues(image, "(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 90vw")} loading="lazy" decoding="async" class="w-full h-full object-cover block" />
 
   <!-- Glass overlay -->
   <div

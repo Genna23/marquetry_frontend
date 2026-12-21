@@ -18,7 +18,7 @@ import Modal from "../../base/Modal.astro";
     <input
       type="text"
       name="Имя"
-      id="name"
+      id="name" autocomplete="name" aria-label="Имя"
       required
       class="p-5 w-full bg-white rounded-2xl focus:outline-none focus:ring-2 focus:ring-main-secondary focus:border-main-secondary"
       placeholder="Ваше имя"
@@ -26,7 +26,7 @@ import Modal from "../../base/Modal.astro";
 
     <!-- Телефон -->
     <input
-      type="text"
+      type="tel" autocomplete="tel" aria-label="Телефон"
       name="Телефон"
       id="phone"
       required
@@ -37,7 +37,7 @@ import Modal from "../../base/Modal.astro";
     <!-- Сообщение -->
     <textarea
       name="Почта"
-      id="message"
+      id="message" aria-label="Сообщение"
       rows="5"
       required
       class="bg-white p-5 w-full rounded-2xl focus:outline-none focus:ring-2 focus:ring-main-secondary focus:border-main-secondary"

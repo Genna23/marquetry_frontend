@@ -23,10 +23,10 @@ const options = {
 };
 ---
 
-<Splide options={options} class="h-full">
+<Splide options={options} class="projects">
     {
         cards.map((card) => (
-            <SplideSlide class="h-full">
+            <SplideSlide>
                 <PortfolioSlide {card} />
             </SplideSlide>
         ))

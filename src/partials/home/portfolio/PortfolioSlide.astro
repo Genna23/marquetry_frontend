@@ -4,7 +4,6 @@ const { card } = Astro.props;
 const { title, preview, image, date, place, customer, button, social_links } =
   card;
 
-import { Picture } from "astro:assets";
 
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 import getPictureValues from "../../../lib/picture";
@@ -15,12 +14,11 @@ import PortfolioFooter from "./PortfolioFooter.astro";
 ---
 
 <div
-  class="flex flex-col xl:flex-row gap-4 xl:gap-6 cursor-pointer
-            xl:h-[770px] xl:items-stretch"
+  class="project grid gap-5 lg:grid-cols-2"
 >
-  <div class="xl:w-1/2 w-full flex flex-col justify-between xl:h-full min-h-0">
-    <div class="space-y-2 overflow-hidden">
-      <h3 class="xl:text-start text-center">{title}</h3>
+  <div class="flex flex-col justify-between gap-5 min-w-0">
+    <div class="space-y-2">
+      <h3 class="lg:text-start text-center">{title}</h3>
       <div>
         <p><i>Дата: {date}</i></p>
         <p><i>Место: {place}</i></p>
@@ -28,25 +26,25 @@ import PortfolioFooter from "./PortfolioFooter.astro";
       </div>
       <div set:html={renderRichText(preview)} />
     </div>
-    <PortfolioFooter {button} {social_links} classes="hidden xl:flex" />
+    <PortfolioFooter {button} {social_links} classes="hidden lg:flex" />
   </div>
 
-  <div class="xl:w-1/2 w-full flex flex-col xl:gap-0 xl:h-full min-h-0">
+  <div class="flex flex-col min-w-0">
     <div
       class="relative w-full overflow-hidden rounded-2xl
-                h-[530px] sm:h-[550px] md:h-[580px] lg:h-[670px] xl:h-full"
+                aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:min-h-[32rem] lg:grow"
     >
-      <Picture
-        {...getPictureValues(image)}
+      <img
+        {...getPictureValues(image, "(min-width: 1024px) 45vw, 90vw")}
         class="absolute inset-0 w-full h-full object-cover"
-        formats={["avif", "webp"]}
+        loading="lazy" decoding="async"
       />
     </div>
 
     <PortfolioFooter
       {button}
       {social_links}
-      classes="xl:hidden flex mt-4 xl:mt-6"
+      classes="lg:hidden flex mt-4 lg:mt-6"
     />
   </div>
 </div>

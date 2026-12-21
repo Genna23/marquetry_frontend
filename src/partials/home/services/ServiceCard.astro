@@ -1,5 +1,5 @@
 ---
-import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
+import getPictureValues, { imageUrl } from "../../../lib/picture";
 
 const {
     title,
@@ -19,12 +19,13 @@ const patternIndex = index % 7;
 
 const colClass = patternIndex === 0 || patternIndex === 3 ? "xl:col-span-2" : "";
 
-const bg_style = !bg_full
-    ? `background-color: #F9F4EA; background-image: url(${bg_image.filename}); background-repeat: no-repeat; background-position: ${position_x}% ${position_y}%; background-size: ${bg_size}px;`
-    : `background: url(${bg_image.filename}) no-repeat center center;   background-size: cover;`;
+const background = imageUrl(bg_image?.filename, Math.min(1440, Math.ceil(Number(bg_size) * 2) || 960));
+const bg_style = bg_full ? undefined
+    : `background-color: #F9F4EA; background-image: url("${background}"); background-repeat: no-repeat; background-position: ${position_x}% ${position_y}%; background-size: ${bg_size}px;`;
+const sizes = colClass ? "(min-width: 1280px) 60vw, 90vw" : "(min-width: 1280px) 30vw, 90vw";
 
 const styles = {
-    white: "text-white",
+    white: "text-white bg-main-dark",
     transperent: "border-2 border-main-dark"
 };
 
@@ -38,13 +39,17 @@ if (styles.hasOwnProperty(style)) {
 
 <div
     class:list={[
-        "rounded-2xl p-5 gap-10 flex flex-col justify-between",
+        "service-card relative isolate rounded-2xl p-5 gap-10 flex flex-col justify-between",
         colClass,
         classes,
     ]}
     style={bg_style}
 >
-    <div class={""}>
+    {bg_full && bg_image?.filename && (
+        <img {...getPictureValues(bg_image, sizes)} alt="" loading="lazy" decoding="async"
+            class="absolute inset-0 -z-10 w-full h-full rounded-2xl object-cover" />
+    )}
+    <div>
         <h3>{title}</h3>
         <p>{description}</p>
     </div>

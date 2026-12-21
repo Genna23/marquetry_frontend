@@ -6,7 +6,7 @@
 
 @font-face {
   font-family: 'Montserrat';
-  src: url('/fonts/montserrat/Montserrat.ttf') format('woff');
+  src: url('/fonts/montserrat/Montserrat.woff') format('woff');
   font-weight: 100 900;
   font-style: normal;
   font-display: swap;
@@ -14,7 +14,7 @@
 
 @font-face {
   font-family: 'Anticva';
-  src: url('/fonts/Anticva-Regular.otf') format('woff');
+  src: url('/fonts/Anticva-Regular.woff') format('woff');
   font-weight: normal;
   font-style: normal;
   font-display: swap;
@@ -33,40 +33,29 @@ p[textalign="center"] {
   justify-content: center;
 }
 
-.splide__track { height: calc(100% - 2.5rem); /* 2.5rem = ~40px на точки */ }
 
+/* Splide measures its own track. Keep pagination in normal flow. */
 ul.splide__pagination {
-    position: static !important;
-    @apply h-10;
-  }
+  position: static !important;
+  min-height: 2.75rem;
+  padding: .25rem 0;
+}
+.splide__pagination li { display:grid !important; place-items:center; min-width:1.9rem; min-height:2rem; }
+.splide__pagination button::after { content:""; position:absolute; inset:-8px; }
+.splide__pagination button { position:relative; }
+.projects .splide__list { align-items:flex-start; }
+.projects.is-initialized .splide__slide:not(.is-active) { height:0; overflow:visible; }
 
-  h2, .h2 {
-    font-family: Anticva, 'Sans-serif';
-    @apply text-[35px] md:text-[60px];
-    line-height: 1.2;
-  }
-
-  h3, .h3 {
-    font-family: Anticva, 'Sans-serif';
-    @apply text-[25px] md:text-[45px];
-    line-height: 1.2;
-  }
-
-  h4, .h4 {
-    font-family: Anticva, 'Sans-serif';
-    @apply text-[20px] md:text-[30px];
-    line-height: 1.2;
-  }
-
-  h5, .h5 {
-    font-family: Anticva, 'Sans-serif';
-    @apply text-[16px] md:text-[25px];
-    line-height: 1.2;
-  }
-
-  /* p {
-    font-size: 24px;
-  } */
+h2, h3, h4, h5, .h2, .h3, .h4, .h5 {
+  font-family: Anticva, sans-serif;
+  line-height:1.2;
+  letter-spacing:normal;
+  text-wrap:balance;
+}
+h2, .h2 { font-size:clamp(1.65rem, 1rem + 3vw, 3.75rem); }
+h3, .h3 { font-size:clamp(1.35rem, .95rem + 2vw, 2.8125rem); }
+h4, .h4 { font-size:clamp(1.125rem, .9rem + 1vw, 1.875rem); }
+h5, .h5 { font-size:clamp(1rem, .8rem + .8vw, 1.5625rem); }
 
 @theme {
     --color-main-dark: #383329;
@@ -89,7 +78,8 @@ body {
 }
 
 .layout {
-    @apply w-[90%] sm:w-[90%] mx-auto;
+    width:min(90%, 108rem);
+    margin-inline:auto;
 }
 
 .button {
@@ -118,3 +108,53 @@ u {
 }
 
 
+
+body { overflow-wrap:anywhere; }
+main > section:not(.hero), main > footer { padding-block:clamp(1.5rem, 3vw, 2.5rem); }
+main > section { scroll-margin-top:1rem; }
+.button {
+  max-width:100%;
+  min-height:2.75rem;
+  align-content:center;
+  justify-content:center;
+  text-align:center;
+  font-size:clamp(.875rem, 1.2vw, 1.0625rem);
+  padding-inline:clamp(.875rem, 2vw, 1.5rem);
+}
+.button svg { flex:none; }
+.hero { padding-top:clamp(1rem, 2.5vw, 2.5rem); }
+.hero-slider .content-overlay {
+  min-height:clamp(24rem, calc(100vh - 11rem), 54rem);
+  min-height:clamp(24rem, calc(100svh - 11rem), 54rem);
+  padding:clamp(1rem, 3vw, 2.5rem);
+}
+.hero-slider h2 { font-size:clamp(1.4rem, 6.45vw, 3.75rem); }
+.hero-slider h2 + p { margin-top:.75rem; }
+.hero-slider .splide__slide { height:auto; }
+.service-card { container-type:inline-size; }
+.service-card h3 { font-size:clamp(1.35rem, 9cqi, 2.5rem); }
+footer li a { display:inline-block; padding-block:.35rem; }
+footer ul { margin-top:.5rem; }
+@media (min-width:48rem) and (max-width:79.99rem) {
+  #prices_services .service-card:last-child:nth-child(odd) { grid-column:span 2; }
+}
+#contacts .grid > *, #cooperation .grid > * { min-width:0; }
+#contact-form :is(input,textarea) { font-size:1rem; min-width:0; }
+#contact-form textarea { resize:vertical; }
+@media (min-width:1025px) {
+  .hero-slider h2 { font-size:clamp(2rem, 3.65vw, 3.75rem); }
+}
+@media (max-width: 47.99rem) {
+  .layout { width:calc(100% - 2rem); }
+  .hero-slider .button { width:100%; }
+  #contact-form :is(input:not([type=checkbox]),textarea) { padding:.875rem; }
+  #materials { margin-block:1.5rem; }
+}
+@media (max-height: 32rem) and (orientation:landscape) {
+  .hero-slider .content-overlay { min-height:18rem; padding:1.25rem; }
+  .hero-slider h2 { font-size:2rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior:auto; }
+  *, *::before, *::after { transition-duration:0s !important; animation-duration:0s !important; }
+}

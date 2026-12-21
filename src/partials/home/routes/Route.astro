@@ -1,4 +1,5 @@
 ---
+import getPictureValues from "../../../lib/picture";
 
 const {title, description, link, bg_image} = Astro.props
 
@@ -6,7 +7,9 @@ import { renderRichText } from '@storyblok/astro'
  
 ---
 
-<div class="space-y-4 w-full lg:w-1/2 p-5 md:p-10 xl:p-20 flex flex-col items-center text-white rounded-2xl" style={`background: url(${bg_image.filename}) no-repeat center center;   background-size: cover;`}>
+<div class="relative isolate bg-main-dark space-y-4 w-full lg:w-1/2 p-5 md:p-10 xl:p-20 flex flex-col items-center text-white rounded-2xl">
+    <img {...getPictureValues(bg_image, "(min-width: 1024px) 45vw, 90vw")} alt="" loading="lazy" decoding="async"
+        class="absolute inset-0 -z-10 w-full h-full rounded-2xl object-cover" />
     <h3>{title}</h3>
     <div set:html={renderRichText(description)} class="desciption space-y-[-1rem] xl:w-3/4 lg:w-4/5 w-full"></div>
     <div>

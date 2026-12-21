@@ -6,7 +6,7 @@ import { storyblokEditable } from "@storyblok/astro";
 const { blok } = Astro.props;
 ---
 
-<section class="h-[calc(100vh-5rem-2.5rem)] pt-10" {...storyblokEditable(blok)}>
+<section class="hero" id={blok.component} {...storyblokEditable(blok)}>
 
     <Hero slides={blok.slides} />
         

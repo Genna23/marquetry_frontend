@@ -2,6 +2,7 @@
 import { Splide, SplideSlide } from "astro-splide";
 
 import "@splidejs/splide/css";
+import { imageUrl } from "../../../lib/picture";
 import HeroSlide from "./HeroSlide.astro";
 
 const { slides } = Astro.props;
@@ -26,13 +27,17 @@ const options = {
 
 ---
 
-<Splide options={options} class="h-full">
+<Splide options={options} class="hero-slider h-full">
     {
         slides.map((slide) => (
         
             <SplideSlide
-                class:list={["h-full rounded-2xl"]}
-                style={`background: url(${slide.bg_image.filename}) no-repeat center center fixed;   background-size: cover;`}
+                class="h-full rounded-2xl"
+                style={{
+                    "--hero-base": slide.text_style === "default" ? "#F9F4EA" : "#383329",
+                    "--hero-small": `url("${imageUrl(slide.bg_image.filename, 960)}")`,
+                    "--hero-large": `url("${imageUrl(slide.bg_image.filename, 1920)}")`,
+                }}
             >
                 <HeroSlide {slide} />
             </SplideSlide>
@@ -41,6 +46,31 @@ const options = {
 </Splide>
 
 <style lang="css">
+    /* Keep the fixed background and prepare one slide ahead of autoplay. */
+    :global(.hero-slider .splide__slide) {
+        --hero-image: var(--hero-large);
+        background: var(--hero-base) center center / cover no-repeat;
+    }
+    @media (min-width: 1025px) and (hover: hover) and (pointer: fine) {
+        :global(.hero-slider .splide__slide) { background-attachment: fixed; }
+    }
+    @media (max-width: 640px) {
+        :global(.hero-slider .splide__slide) {
+            --hero-image: var(--hero-small);
+        }
+    }
+    :global(.hero-slider .splide__slide:first-child),
+    :global(.hero-slider .splide__slide.is-active),
+    :global(.hero-slider .splide__slide.is-visible),
+    :global(.hero-slider .splide__slide.is-visible + .splide__slide) {
+        background-image: var(--hero-image);
+    }
+    @media (min-width: 1025px) {
+        :global(.hero-slider .splide__slide:nth-child(2)) {
+            background-image: var(--hero-image);
+        }
+    }
+
 
     :global(.splide__pagination) {
         bottom: -2rem !important; /* Размещаем контейнер ниже слайдов */
