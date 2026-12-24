@@ -1,4 +1,4 @@
-@import "tailwindcss";
+@import "tailwindcss" source("../");
 
 @tailwind base;
 @tailwind components;
@@ -43,8 +43,8 @@ ul.splide__pagination {
 .splide__pagination li { display:grid !important; place-items:center; min-width:1.9rem; min-height:2rem; }
 .splide__pagination button::after { content:""; position:absolute; inset:-8px; }
 .splide__pagination button { position:relative; }
-.projects .splide__list { align-items:flex-start; }
-.projects.is-initialized .splide__slide:not(.is-active) { height:0; overflow:visible; }
+.projects .splide__list { align-items:stretch; }
+.projects .splide__slide { height:auto; }
 
 h2, h3, h4, h5, .h2, .h3, .h4, .h5 {
   font-family: Anticva, sans-serif;

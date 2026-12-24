@@ -1,6 +1,15 @@
 ---
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
-const { blok } = Astro.props as { blok: { body?: any[] } }
+import Pieces from "./Pieces.astro";
 
+const { blok } = Astro.props as { blok: { body?: any[] } };
+const blocks = blok.body ?? [];
+const portfolio = blocks.findIndex(block => block.component === "portfolio");
+const isHome = Astro.url.pathname === "/";
 ---
-{blok.body?.map((b) => <StoryblokComponent blok={b} />)}
+{blocks.map((block, index) => (
+  <>
+    <StoryblokComponent blok={block} />
+    {isHome && index === portfolio && <Pieces />}
+  </>
+))}

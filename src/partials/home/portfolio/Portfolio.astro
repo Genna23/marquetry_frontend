@@ -1,5 +1,6 @@
 ---
 import PortfolioSlider from "./PortfolioSlider.astro"
+import { portfolioCards } from "../../../lib/portfolio";
 
 
 const { title, cards } = Astro.props
@@ -13,7 +14,7 @@ const { title, cards } = Astro.props
 
     <div>
 
-        <PortfolioSlider {cards} />
+        <PortfolioSlider cards={portfolioCards(cards)} />
 
     </div>
 

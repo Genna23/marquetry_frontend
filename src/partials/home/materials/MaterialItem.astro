@@ -3,17 +3,28 @@
 import getPictureValues from "../../../lib/picture"
 
 const {image, title, text_style} = Astro.props
+const textures: Record<string, string> = {
+  шпон: "veneer", селенит: "selenite", соломка: "straw",
+  камень: "stone", металл: "metal", стекло: "glass",
+}
+const texture = textures[title?.trim().toLowerCase()]
+const sizes = "(min-width: 1280px) min(30vw, 36rem), (min-width: 768px) 45vw, calc(100vw - 2rem)"
+const picture = texture ? {
+  src: `/materials/${texture}-1024.webp`,
+  srcset: [640, 1024, 1400].map(w => `/materials/${texture}-${w}.webp ${w}w`).join(", "),
+  sizes, width: 1024, height: 819, alt: "",
+} : getPictureValues(image, sizes)
 
 ---
 
 <div class="relative rounded-2xl overflow-hidden w-full aspect-[5/4]">
   <!-- Фото -->
-  <img {...getPictureValues(image, "(min-width: 1280px) 30vw, (min-width: 768px) 45vw, 90vw")} loading="lazy" decoding="async" class="w-full h-full object-cover block" />
+  <img {...picture} loading="lazy" decoding="async" class="w-full h-full object-cover block" />
 
   <!-- Glass overlay -->
   <div
-    class="absolute bottom-0 w-full text-center py-4
-           bg-white/20 backdrop-blur-md "
+    class:list={["absolute bottom-0 w-full text-center py-4 backdrop-blur-md",
+      text_style === "light" ? "bg-black/40" : "bg-white/60"]}
   >
     <h4 class={text_style === "light" ? "text-white" : ""}>{title}</h4>
   </div>

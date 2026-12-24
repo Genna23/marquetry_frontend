@@ -9,30 +9,33 @@ import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 import getPictureValues from "../../../lib/picture";
 
 import { renderRichText } from "@storyblok/astro";
-import { map } from "astro:schema";
+import { workUrl } from "../../../lib/portfolio";
+const details = button?.[0];
+const action = !details || /подробнее/i.test(details.label) || !details.link?.url
+  ? [{ component: "button", ...details, label: details?.label || "Подробнее", link: { url: workUrl(card) } }]
+  : button;
 import PortfolioFooter from "./PortfolioFooter.astro";
 ---
 
 <div
-  class="project grid gap-5 lg:grid-cols-2"
+  class="project grid h-full gap-5 max-lg:grid-rows-[1fr_auto] lg:grid-cols-2"
 >
   <div class="flex flex-col justify-between gap-5 min-w-0">
     <div class="space-y-2">
       <h3 class="lg:text-start text-center">{title}</h3>
-      <div>
-        <p><i>Дата: {date}</i></p>
-        <p><i>Место: {place}</i></p>
-        <p><i>Заказчик: {customer}</i></p>
-      </div>
+      {(date || place || customer) && <div>
+        {date && <p><i>Дата: {date}</i></p>}
+        {place && <p><i>Место: {place}</i></p>}
+        {customer && <p><i>Заказчик: {customer}</i></p>}
+      </div>}
       <div set:html={renderRichText(preview)} />
     </div>
-    <PortfolioFooter {button} {social_links} classes="hidden lg:flex" />
+    <PortfolioFooter button={action} {social_links} classes="hidden lg:flex" />
   </div>
 
-  <div class="flex flex-col min-w-0">
+  <div class="flex flex-col justify-between min-w-0">
     <div
-      class="relative w-full overflow-hidden rounded-2xl
-                aspect-[4/5] sm:aspect-[4/3] lg:aspect-auto lg:min-h-[32rem] lg:grow"
+      class="relative w-full overflow-hidden rounded-2xl aspect-[5/3] lg:my-auto"
     >
       <img
         {...getPictureValues(image, "(min-width: 1024px) 45vw, 90vw")}
@@ -42,7 +45,7 @@ import PortfolioFooter from "./PortfolioFooter.astro";
     </div>
 
     <PortfolioFooter
-      {button}
+      button={action}
       {social_links}
       classes="lg:hidden flex mt-4 lg:mt-6"
     />

@@ -1,0 +1,161 @@
+---
+import Base from "../../layouts/Base.astro";
+import { renderRichText } from "@storyblok/astro";
+import { fetchStory } from "../../lib/sb";
+import picture from "../../lib/picture";
+import { portfolioCards, projectPhotos } from "../../lib/portfolio";
+
+export async function getStaticPaths() {
+  const home = await fetchStory("home", true);
+  const cards = home.content.body
+    .filter(block => block.component === "portfolio")
+    .flatMap(block => block.cards);
+  return portfolioCards(cards).map(card => ({ params: { id: card._uid }, props: { home } }));
+}
+
+const [home, config] = await Promise.all([
+  Astro.props.home ?? fetchStory("home", true),
+  fetchStory("config", true)
+]);
+const base = config.content;
+const blocks = home.content.body;
+const cards = portfolioCards(blocks.filter(b => b.component === "portfolio").flatMap(b => b.cards));
+const index = cards.findIndex(c => c._uid === Astro.params.id);
+if (index < 0) return Astro.redirect("/#portfolio");
+const card = cards[index];
+const photos = projectPhotos(card);
+const [cover, ...rest] = photos;
+const facts = [["Место", card.place], ["Дата", card.date], ["Заказчик", card.customer]].filter(([,v]) => v);
+const text = card.description?.content?.length || (typeof card.description === "string" && card.description.trim())
+  ? card.description : card.preview;
+const nav_links = blocks.filter(b => b.show_in_nav).map(b => ({name:b.nav_name, slug:`/#${b.component}`}));
+const number = n => String(n).padStart(2, "0");
+---
+<Base title={`${card.title} — ${base.site_name}`} image={cover ?? base.image}
+  description={[card.title, card.place, card.date].filter(Boolean).join(" · ")}
+  {base} {nav_links} logo={picture(base.logo)} phone={base.phone}>
+  <article>
+    <div class="layout">
+      <div class="line eyebrow">
+        <a href="/#portfolio">← Портфолио</a>
+        <span>Проект № {number(index+1)}</span>
+      </div>
+      <div class="intro">
+        <div class="title">
+          <div class="ornament" aria-hidden="true">◆</div>
+          <h1>{card.title}</h1>
+          <dl>{facts.map(([label,value]) => <div><dt class="eyebrow">{label}</dt><dd>{value}</dd></div>)}</dl>
+        </div>
+        {cover && <a class="photo cover" href={cover.filename} data-photo aria-label="Увеличить обложку">
+          <img {...picture(cover, "(min-width: 900px) 53vw, 90vw")} alt={cover.alt || card.title} fetchpriority="high" />
+          <span aria-hidden="true">↗</span>
+        </a>}
+      </div>
+      {text && <section class="story">
+        <h2>О проекте</h2>
+        <div class="copy">{typeof text === "string" ? <p>{text}</p> : <div set:html={renderRichText(text)} />}</div>
+      </section>}
+      {rest.length > 0 && <section>
+        <div class="line"><h2>Галерея</h2><span class="eyebrow">01 — {number(photos.length)}</span></div>
+        <div class="gallery">
+          {rest.map((photo,i) => <a class="photo" href={photo.filename} data-photo aria-label={`Увеличить фото ${i+2}`}>
+            <img {...picture(photo, "(min-width: 700px) 55vw, 90vw")} width={photo.width ?? picture(photo).width} height={photo.height ?? picture(photo).height} loading="lazy" alt={photo.alt || `${card.title} · ${i+2}`} />
+            <span aria-hidden="true">↗</span>
+          </a>)}
+        </div>
+      </section>}
+      <div class="end">
+        <a href="/#portfolio">← Все работы</a>
+        <a class="button green" href="/#contacts">Обсудить проект</a>
+      </div>
+    </div>
+  </article>
+  {cover && <dialog aria-label="Фотографии проекта">
+    <button class="close" aria-label="Закрыть" autofocus>×</button>
+    <img alt="" />
+    <div class="controls">
+      {rest.length > 0 && <button aria-label="Предыдущее фото" data-step="-1">←</button>}
+      <output aria-live="polite"></output>
+      {rest.length > 0 && <button aria-label="Следующее фото" data-step="1">→</button>}
+    </div>
+  </dialog>}
+</Base>
+<script>
+  const viewer = document.querySelector("dialog");
+  if (viewer) {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>("[data-photo]"));
+    const image = viewer.querySelector("img")!;
+    let current = 0;
+    function show(i: number) {
+      current = (i + links.length) % links.length;
+      image.src = links[current].href;
+      image.alt = links[current].querySelector("img")!.alt;
+      viewer!.querySelector("output")!.value = `${current+1} / ${links.length}`;
+    }
+    links.forEach((link,i) => link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+      event.preventDefault();
+      show(i);
+      viewer.showModal();
+    }));
+    viewer.querySelector(".close")!.addEventListener("click", () => viewer.close());
+    viewer.addEventListener("click", e => { if (e.target === viewer) viewer.close(); });
+    viewer.querySelectorAll<HTMLButtonElement>("[data-step]").forEach(btn =>
+      btn.addEventListener("click", () => show(current + Number(btn.dataset.step))));
+    viewer.addEventListener("keydown", e => {
+      if (e.key === "ArrowRight") show(current + 1);
+      if (e.key === "ArrowLeft") show(current - 1);
+    });
+    let start = 0;
+    image.addEventListener("touchstart", e => { start = e.touches[0].clientX; });
+    image.addEventListener("touchend", e => {
+      const dx = start - e.changedTouches[0].clientX;
+      if (Math.abs(dx) > 60 && !e.touches.length) show(current + Math.sign(dx));
+    });
+  }
+</script>
+<style>
+  article { background:#fbf8f2; margin-block:1rem; border-radius:1rem; }
+  .line,.end,.controls { display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+  .line { padding-block:clamp(1.5rem,3vw,3rem); }
+  .eyebrow { font-size:clamp(.65rem,.82vw,.85rem); text-transform:uppercase; letter-spacing:.15em; color:#795439; font-weight:600; }
+  .intro,.story,.gallery { display:grid; gap:clamp(1.5rem,4vw,5rem); }
+  .intro { align-items:center; }
+  .ornament { display:flex; align-items:center; gap:8px; color:#a08a61; margin-bottom:1.5rem; }
+  .ornament:after { content:""; width:5rem; height:1px; background:currentColor; }
+  h1 { font:normal clamp(2rem,4vw,5rem)/1.14 Anticva,serif; text-wrap:balance; color:#37452e; }
+  h2 { font-size:clamp(1.8rem,3vw,3.8rem); }
+  dl { margin-top:clamp(1.5rem,4vw,5rem); }
+  dl div { display:grid; grid-template-columns:32% 1fr; gap:.75rem; align-items:baseline; padding-block:.9rem; border-top:1px solid #a08a6166; }
+  dd { text-align:right; }
+  .photo { display:block; position:relative; border-radius:1rem; overflow:hidden; background:#ebe2d3; cursor:zoom-in; aspect-ratio:5/4; }
+  .photo img { width:100%; height:100%; object-fit:cover; }
+  .cover { aspect-ratio:5/3; }
+  .photo span { position:absolute; bottom:1rem; right:1rem; background:#fbf8f2ed; display:grid; place-items:center; width:3rem; height:3rem; border-radius:50%; font-size:1.5rem; }
+  @media(prefers-reduced-motion:no-preference) {
+    .photo img { transition:transform .65s ease; }
+    .photo:hover img { transform:scale(1.04); }
+  }
+  .story { margin-top:clamp(2rem,6vw,7rem); border-block:1px solid #a08a6166; padding-block:clamp(2rem,5vw,6rem); }
+  .copy { max-width:64ch; line-height:1.8; white-space:pre-line; }
+  .copy :global(p + p) { margin-top:1em; }
+  .gallery { gap:1rem; align-items:start; }
+  .gallery .photo { aspect-ratio:5/3; }
+  .end { flex-wrap:wrap; padding-block:clamp(2rem,5vw,5rem); }
+  .line a:hover,.end a:first-child:hover { text-decoration:underline; }
+  @media(min-width:900px) {
+    .intro,.story { grid-template-columns:minmax(0,4fr) minmax(0,6fr); }
+  }
+  @media(min-width:700px) {
+    .gallery { grid-template-columns:repeat(3,minmax(0,1fr)); }
+    .gallery .photo { aspect-ratio:4/3; }
+  }
+  :global(html:has(dialog[open])) { overflow:hidden; }
+  dialog { margin:auto; background:#15150ff5; color:white; width:100%; height:100dvh; max-width:none; max-height:none; }
+  dialog[open] { display:grid; place-items:center; align-content:center; gap:1rem; }
+  dialog img { width:96vw; height:calc(100dvh - 10rem); object-fit:contain; touch-action:pan-y pinch-zoom; }
+  dialog button { width:3rem; height:3rem; cursor:pointer; font-size:1.65rem; border:1px solid #ffffff70; border-radius:50%; }
+  dialog button:hover { background:#ffffff22; }
+  .close { position:absolute; right:1rem; top:.75rem; }
+  output { min-width:5rem; text-align:center; font-variant-numeric:tabular-nums; }
+</style>

@@ -1,0 +1,139 @@
+---
+const pieces = [
+  {
+    id: "table", title: "Круглый столик", detail: "Маркетри и позолота", width: 1254, height: 1254,
+    description: "Вокруг тёмной середины столешницы расходятся светлые медальоны. В каждом из них тонкие завитки маркетри вплетаются в естественный рисунок дерева.",
+    accent: "На боковой поверхности столика узор повторяется в миниатюре. Его можно рассмотреть с любой стороны, если поставить столик между двумя креслами.",
+  },
+  {
+    id: "chair", title: "Резное кресло", detail: "Оливковая обивка с узором", width: 1086, height: 1448,
+    description: "В центре овальной спинки — маленькая пасторальная сцена. Светлые фигуры на оливковом фоне обрамлены гирляндой, которая повторяет изгиб резной рамы.",
+    accent: "На сиденье гирлянды переходят в крупный узор. Между спинкой и сиденьем оставлен просвет, сквозь который хорошо видны тонкие завитки резьбы.",
+  },
+  {
+    id: "console", title: "Консоль", detail: "Резные ножки и цветочный орнамент", width: 1448, height: 1086,
+    description: "Под прямой линией столешницы разворачивается симметричный цветочный узор. В центре композиции — светлый круглый медальон с тонким переплетением линий.",
+    accent: "По краям резные листья спускаются на изогнутые ножки. Особенно хорошо этот силуэт читается на фоне однотонной стены, под зеркалом или картиной.",
+  },
+];
+---
+<section class="py-10" id="pieces" aria-labelledby="pieces-heading">
+  <div class="layout flex flex-col gap-4">
+    <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
+      <h2 id="pieces-heading">Предметная мебель</h2>
+      <p class="leading-relaxed md:max-w-[44ch]">Изготавливаем по одному предмету или небольшими сериями. Размеры и отделку подбираем под ваш интерьер.</p>
+    </div>
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+      {pieces.map(({id, title, detail, width, height, description, accent}) => (
+        <a class="piece" href={`/pieces/${id}.webp`} aria-haspopup="dialog"
+          data-description={description} data-accent={accent}>
+          <div class="frame">
+            <img src={`/pieces/${id}-640.webp`}
+              srcset={`/pieces/${id}-640.webp 640w, /pieces/${id}.webp ${width}w`}
+              sizes="(max-width: 760px) 90vw, 30vw" {width} {height}
+              loading="lazy" decoding="async" alt="" />
+          </div>
+          <div class="caption">
+            <h3>{title}</h3>
+            <span aria-hidden="true">↗</span>
+            <p>{detail}</p>
+          </div>
+        </a>
+      ))}
+    </div>
+    <dialog aria-labelledby="piece-title">
+      <button type="button" aria-label="Закрыть" autofocus>×</button>
+      <div class="preview"><img alt="" /></div>
+      <div class="story p-5 xl:p-10">
+        <span class="detail"></span>
+        <h3 id="piece-title"></h3>
+        <p class="description"></p>
+        <p class="accent"></p>
+        <a class="button green" href="#contacts">Обсудить заказ</a>
+      </div>
+    </dialog>
+  </div>
+</section>
+<script>
+  const section = document.querySelector("#pieces")!;
+  const dialog = section.querySelector("dialog")!;
+  const title = dialog.querySelector("h3")!;
+  section.querySelectorAll<HTMLAnchorElement>(".piece").forEach(link => {
+    link.addEventListener("click", event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      title.textContent = link.querySelector("h3")!.textContent;
+      dialog.querySelector(".detail")!.textContent = link.querySelector("p")!.textContent;
+      dialog.querySelector(".description")!.textContent = link.dataset.description!;
+      dialog.querySelector(".accent")!.textContent = link.dataset.accent!;
+      dialog.querySelector("img")!.src = link.href;
+      dialog.showModal();
+      dialog.scrollTop = 0;
+    });
+  });
+  dialog.querySelector("button")!.addEventListener("click", () => dialog.close());
+  dialog.addEventListener("click", event => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (event.clientX < rect.left || event.clientX > rect.right ||
+        event.clientY < rect.top || event.clientY > rect.bottom) dialog.close();
+  });
+  let suggestion = "";
+  dialog.querySelector("a")!.addEventListener("click", () => {
+    const field = document.querySelector<HTMLTextAreaElement>("#contact-form #message");
+    if (field && (!field.value || field.value === suggestion)) {
+      suggestion = `Хочу обсудить заказ изделия «${title.textContent}».`;
+      field.value = suggestion;
+    }
+    dialog.close();
+  });
+</script>
+<style>
+  h2 { max-width:15ch; color:var(--color-main-green); }
+  .frame, .preview { background:#faf6ee; }
+  .frame { aspect-ratio:1.05; display:grid; place-items:center; overflow:hidden; border-radius:1rem; }
+  img {
+    width:auto; height:auto; max-width:100%; max-height:100%; min-height:0; min-width:0;
+    mix-blend-mode:multiply;
+    filter:saturate(.74) hue-rotate(-5deg);
+    mask-image:linear-gradient(to right,transparent,#000 13% 87%,transparent),
+               linear-gradient(transparent,#000 4% 96%,transparent);
+    mask-composite:intersect;
+  }
+  img[src*="/pieces/chair"] { filter:saturate(.86) hue-rotate(-2deg); }
+  img[src*="/pieces/console"] { filter:saturate(.66) hue-rotate(-5deg); }
+  .frame img { transition:scale .5s ease; }
+  .frame { grid-template-rows:minmax(0,1fr); grid-template-columns:minmax(0,1fr); }
+  .piece:last-child img { transform:scale(1.18); }
+  .caption { display:grid; grid-template-columns:1fr auto; align-items:center; column-gap:.5rem; margin-top:1rem; }
+  h3 { font-size:clamp(1.2rem,1.8vw,2rem); }
+  .caption p,dialog p { color:#695744; font-size:clamp(.88rem,1.05vw,1.08rem); line-height:1.5; }
+  .caption span,dialog button { display:grid; place-items:center; border:1px solid #a08a6177; border-radius:50%; width:2.75rem; height:2.75rem; font-size:1.4rem; }
+  .caption span { grid-area:1/2/3/3; transition:background .2s,color .2s; }
+  .piece:is(:hover,:focus-visible) span,dialog button:hover { color:white; background:var(--color-main-green); }
+  @media (hover:hover) and (prefers-reduced-motion:no-preference) {
+    .piece:hover img { scale:1.045; }
+  }
+  dialog { margin:auto; width:min(92vw,68rem); max-height:92dvh; padding:0; border-radius:1rem; background:#fffdf8; color:inherit; }
+  dialog[open] { display:grid; grid-template-columns:52% 48%; }
+  dialog::backdrop { background:#201b16b8; }
+  dialog button { position:absolute; top:.75rem; right:.75rem; z-index:1; cursor:pointer; background:white; }
+  .preview { display:flex; align-items:center; justify-content:center; overflow:hidden; }
+  .preview img { max-height:78dvh; }
+  .story { align-self:center; }
+  .detail { display:block; padding-right:3rem; color:#806339; font-size:.75rem; letter-spacing:.12em; text-transform:uppercase; }
+  .story h3 { margin:.5rem 0 1rem; font-size:clamp(2rem,3.4vw,3rem); line-height:1.1; color:var(--color-main-green); }
+  .story p { font-size:1rem; line-height:1.65; }
+  .story .accent { margin-top:1rem; padding-left:1rem; border-left:2px solid #c2a371; }
+  dialog a { display:inline-flex; align-items:center; margin-top:1rem; }
+  :global(html:has(#pieces dialog[open])) { overflow:hidden; }
+  @media(max-width:47.99rem) {
+    dialog[open] { grid-template-columns:1fr; }
+    .preview img { max-height:34dvh; }
+    .detail { padding-right:0; }
+    .story p { font-size:.95rem; }
+    dialog a { width:100%; }
+    .frame { aspect-ratio:1.24; max-height:24rem; }
+    .piece:last-child img { transform:scale(1.12); }
+  }
+</style>
