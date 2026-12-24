@@ -18,8 +18,15 @@ import PortfolioFooter from "./PortfolioFooter.astro";
 ---
 
 <div
-  class="project grid h-full gap-5 max-lg:grid-rows-[1fr_auto] lg:grid-cols-2"
+  class="project grid h-full gap-5 max-lg:grid-rows-[auto_1fr] lg:grid-cols-2"
 >
+  <div class="relative w-full overflow-hidden rounded-2xl aspect-[5/3] lg:order-last lg:my-auto">
+    <img
+      {...getPictureValues(image, "(min-width: 1024px) 45vw, 90vw")}
+      class="absolute inset-0 w-full h-full object-cover"
+      loading="lazy" decoding="async"
+    />
+  </div>
   <div class="flex flex-col justify-between gap-5 min-w-0">
     <div class="space-y-2">
       <h3 class="lg:text-start text-center">{title}</h3>
@@ -30,29 +37,14 @@ import PortfolioFooter from "./PortfolioFooter.astro";
       </div>}
       <div set:html={renderRichText(preview)} />
     </div>
-    <PortfolioFooter button={action} {social_links} classes="hidden lg:flex" />
-  </div>
-
-  <div class="flex flex-col justify-between min-w-0">
-    <div
-      class="relative w-full overflow-hidden rounded-2xl aspect-[5/3] lg:my-auto"
-    >
-      <img
-        {...getPictureValues(image, "(min-width: 1024px) 45vw, 90vw")}
-        class="absolute inset-0 w-full h-full object-cover"
-        loading="lazy" decoding="async"
-      />
-    </div>
-
-    <PortfolioFooter
-      button={action}
-      {social_links}
-      classes="lg:hidden flex mt-4 lg:mt-6"
-    />
+    <PortfolioFooter button={action} {social_links} classes="flex" />
   </div>
 </div>
 
 <style>
+  @media (width < 64rem) {
+    .project :global(.button) { min-height: 3rem; }
+  }
   .no-drag {
     user-select: text !important;
     -webkit-user-select: text !important;
