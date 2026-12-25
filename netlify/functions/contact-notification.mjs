@@ -31,7 +31,10 @@ export default {
           link_preview_options: { is_disabled: true },
         }),
       });
-      if (response.ok && (await response.json()).ok) return;
+      if (response.ok && (await response.json()).ok) {
+        console.info("Telegram accepted contact notification");
+        return;
+      }
     } catch {
       // Avoid exposing the request URL (bot token) or customer data in logs.
     }
