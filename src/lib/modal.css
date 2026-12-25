@@ -20,4 +20,10 @@ dialog.modal > div { display:flex; flex-direction:column; height:100%; max-heigh
 dialog.modal header { flex:none; padding:clamp(.5rem,2vw,1.25rem); }
 .modal__body { min-height:0; overflow:auto; overscroll-behavior:contain; padding:clamp(1rem,3vw,2rem); }
 dialog.modal::backdrop { background:#000a; cursor:pointer; }
-dialog.modal:is(.opening,.closing) { opacity:0; transform:translateY(8px) scale(.985); }
+dialog.modal.closing { opacity:0; transform:translateY(8px) scale(.985); }
+@starting-style {
+  dialog.modal[open] { opacity:0; transform:translateY(8px) scale(.985); }
+}
+@media (prefers-reduced-motion: reduce) {
+  dialog.modal { transition:none; }
+}
