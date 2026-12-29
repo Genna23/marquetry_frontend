@@ -3,14 +3,14 @@ import { Icon } from "astro-icon/components";
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 
 const { title, description, modal } = Astro.props;
-const src = "/videos/about-workshop.mp4";
+const src = "/videos/production-16x9.mp4";
 ---
 
 <div class="layout flex flex-col-reverse xl:flex-row xl:items-center items-start gap-4">
     <div class="relative w-full xl:w-1/2 aspect-video bg-main-dark rounded-lg" data-about-player>
         <video
             src={src}
-            poster="/videos/about-workshop.jpg"
+            poster="/videos/production-16x9.jpg"
             aria-label={title}
             class="w-full h-full rounded-lg object-contain"
             preload="none"
