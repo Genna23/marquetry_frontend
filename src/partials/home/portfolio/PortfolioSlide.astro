@@ -29,13 +29,15 @@ import PortfolioFooter from "./PortfolioFooter.astro";
   </div>
   <div class="flex flex-col justify-between gap-5 min-w-0">
     <div class="space-y-2">
-      <h3 class="lg:text-start text-center">{title}</h3>
-      {(date || place || customer) && <div>
+      <h3 class="lg:text-start text-center">{card.shortTitle ? (
+        <><span class="md:hidden">{card.shortTitle}</span><span class="hidden md:inline">{title}</span></>
+      ) : title}</h3>
+      {(date || place || customer) && <div class="hidden lg:block">
         {date && <p><i>Дата: {date}</i></p>}
         {place && <p><i>Место: {place}</i></p>}
         {customer && <p><i>Заказчик: {customer}</i></p>}
       </div>}
-      <div set:html={renderRichText(preview)} />
+      {card.teaser ? <p>{card.teaser}</p> : <div set:html={renderRichText(preview)} />}
     </div>
     <PortfolioFooter button={action} {social_links} classes="flex" />
   </div>

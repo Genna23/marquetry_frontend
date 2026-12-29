@@ -1,5 +1,4 @@
 ---
-import getPictureValues from "../../lib/picture";
 import Cooperation from "../../partials/home/cooperation/Cooperation.astro";
 
 import { storyblokEditable } from "@storyblok/astro";
@@ -12,7 +11,9 @@ const { blok } = Astro.props;
     class="relative isolate py-10 rounded-2xl"
     {...storyblokEditable(blok)}
     id={blok.component}>
-    <img {...getPictureValues(blok.image, "100vw")} alt="" loading="lazy" decoding="async"
-        class="absolute inset-0 -z-10 w-full h-full rounded-2xl object-cover" />
+    <img src="/cooperation.webp" width="2172" height="724" alt="" loading="lazy" decoding="async"
+        class="absolute inset-0 -z-10 w-full h-full rounded-2xl object-cover object-[40%_50%]" />
+    <div aria-hidden="true" class="absolute inset-0 -z-10 rounded-2xl"
+        style="background:linear-gradient(#fff7e6cc,transparent 46%,transparent 55%,#211508c9)"></div>
     <Cooperation {...blok} />
 </section>

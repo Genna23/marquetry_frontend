@@ -6,7 +6,7 @@ const benik = {
   preview: {
     type: "doc",
     content: [{ type: "paragraph", content: [{ type: "text", text:
-      "Для этой спальни мы сделали маркетри на дверцах шкафа и комода, на изголовье кровати и на прикроватных тумбах. На фото хорошо видно, как рисунок на комоде переходит с одной дверцы на другую."
+      "На комоде цветочный узор переходит с одной дверцы на другую. На широком шкафу мы повторили этот рисунок четыре раза, по одному цветку на каждой дверце."
     }] }],
   },
   description: `У комода на фото четыре дверцы. Если открыть одну из двух средних, цветочный узор разделится пополам. Когда дверцы закрыты, даже самые тонкие линии по обе стороны стыка должны точно совпадать. В этом и была главная тонкость работы над комодом.
@@ -31,7 +31,7 @@ const flowers = {
   preview: {
     type: "doc",
     content: [{ type: "paragraph", content: [{ type: "text", text:
-      "Лепестки на этих панелях собраны из кусочков шпона. Если посмотреть поближе, видно, как от середины цветка к краям расходятся тонкие прожилки. Это волокна самого дерева."
+      "Каждый лепесток мы вырезали из шпона. Подбирали его так, чтобы волокна дерева расходились от середины цветка к краям, как прожилки на живых лепестках."
     }] }],
   },
   description: `Для каждого лепестка мы подбирали шпон отдельно. Поворачиваешь лист совсем немного, и рисунок дерева уже идёт поперёк лепестка. Поэтому сначала смотрели, куда идут волокна, и только потом вырезали деталь.
@@ -60,12 +60,41 @@ const cabinetGallery = [
   { filename: "/works/grigory/corner-hd.webp", alt: "Маркетри с книгами и птицей между рифлёными панелями в углу кабинета", width: 1086, height: 1448 },
 ];
 
+const bindweed = {
+  _uid: "bindweed",
+  title: "Вьюнок на фасадах и стеновых панелях",
+  preview: {
+    type: "doc",
+    content: [{ type: "paragraph", content: [{ type: "text", text:
+      "Тонкие стебли вьюнка огибают угол комнаты и переходят со стены на дверцы шкафа. На матовом стекле двери цветочный узор повторяется в рельефе."
+    }] }],
+  },
+  description: `Один из самых крупных цветков раскрывается прямо у ручек шкафа. Через него проходит стык двух створок. Когда дверцы закрыты, светлые полосы на лепестках сходятся в центре цветка.
+
+На крупном плане листа видно, как меняется направление волокон шпона по обе стороны от прожилки. Одна половина листа кажется светлее другой, словно лист слегка согнут.`,
+  image: { filename: "/works/bindweed/facades.webp", alt: "Светлые цветы вьюнка и тёмные листья на угловых панелях и створках шкафа", width: 1086, height: 1448 },
+  gallery: [
+    { filename: "/works/bindweed/door.webp", alt: "Дверь с рельефными цветами на матовом стекле между панелями с маркетри", width: 1086, height: 1448 },
+    { filename: "/works/bindweed/leaf.webp", alt: "Фрагмент листа с тонкими прожилками и расходящимися волокнами шпона", width: 1448, height: 1086 },
+  ],
+  social_links: [],
+};
+
+export const flowerPanelCover = flowers.image.filename;
+
 export function portfolioCards(cards) {
   const projects = cards.map(card => card._uid === cabinetId
-    ? { ...card, image: cabinetCover, gallery: cabinetGallery, photos: [], images: [] }
+    ? { ...card, image: cabinetCover, gallery: cabinetGallery, photos: [], images: [],
+        shortTitle: "Кабинет с маркетри из шпона",
+        teaser: "На дверце шкафа мы изобразили раскрытую книгу. Чтобы страницы казались чуть изогнутыми, мы подобрали шпон разных оттенков и меняли направление волокон." }
     : card);
-  for (const local of [benik, flowers]) {
+  for (const local of [benik, flowers, bindweed]) {
     if (!projects.some(card => card._uid === local._uid)) projects.push(local);
+  }
+  const cabinetIndex = projects.findIndex(card => card._uid === cabinetId);
+  const flowersIndex = projects.findIndex(card => card._uid === flowers._uid);
+  if (cabinetIndex >= 0 && flowersIndex > cabinetIndex) {
+    [projects[cabinetIndex], projects[flowersIndex]] = [projects[flowersIndex], projects[cabinetIndex]];
   }
   return projects;
 }

@@ -3,9 +3,14 @@ import { Splide, SplideSlide } from "astro-splide";
 
 import "@splidejs/splide/css";
 import { imageUrl } from "../../../lib/picture";
+import { flowerPanelCover } from "../../../lib/portfolio";
 import HeroSlide from "./HeroSlide.astro";
 
-const { slides } = Astro.props;
+const backgrounds = [null, flowerPanelCover, "/hero/contessina.webp", "/hero/bindweed.webp"];
+const slides = Astro.props.slides.map((slide, index) => ({
+    ...slide,
+    background: backgrounds[index] ?? slide.bg_image.filename,
+}));
 
 const options = {
     type: "slide",
@@ -35,8 +40,8 @@ const options = {
                 class="h-full rounded-2xl"
                 style={{
                     "--hero-base": slide.text_style === "default" ? "#F9F4EA" : "#383329",
-                    "--hero-small": `url("${imageUrl(slide.bg_image.filename, 960)}")`,
-                    "--hero-large": `url("${imageUrl(slide.bg_image.filename, 1920)}")`,
+                    "--hero-small": `url("${imageUrl(slide.background, 960)}")`,
+                    "--hero-large": `url("${imageUrl(slide.background, 1920)}")`,
                 }}
             >
                 <HeroSlide {slide} />

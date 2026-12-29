@@ -13,7 +13,7 @@ import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 ---
 
 <div class:list={["content-overlay h-full gap-8 flex flex-col justify-between no-drag"]}>
-    <div class={style}>
+    <div class:list={["hero-copy", style]}>
         <h2 set:html={renderRichTextWithSpan(title)}/>
         <p>
             {description}
@@ -26,6 +26,40 @@ import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 
 
 <style>
+    .content-overlay {
+        overflow: hidden;
+        border-radius: inherit;
+        isolation: isolate;
+    }
+
+    .hero-copy {
+        position: relative;
+        --veil: 253 249 241;
+        --strength: .9;
+        color: #29251f;
+    }
+
+    .hero-copy.text-white {
+        --veil: 26 20 14;
+        --strength: .72;
+        color: white;
+    }
+
+    .hero-copy::before {
+        content: "";
+        position: absolute;
+        inset: -3rem -3rem -7rem;
+        z-index: -1;
+        pointer-events: none;
+        background: linear-gradient(to bottom,
+            rgb(var(--veil) / var(--strength)),
+            rgb(var(--veil) / calc(var(--strength) - .07)) calc(100% - 7rem),
+            transparent);
+    }
+
+    .content-overlay :global(.button.transperent-white:not(:hover)) {
+        background-color: rgb(26 20 14 / .72);
+    }
 
     .no-drag {
         user-select: text !important;
