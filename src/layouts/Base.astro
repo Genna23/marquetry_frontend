@@ -6,7 +6,9 @@ import "../styles/global.css"
 
 const { heroImage, title = 'Маркетри', description, image, nav_links = [], logo, phone, base } = Astro.props
 
-const siteUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
+const isHome = Astro.url.pathname === "/";
+const siteUrl = new URL(Astro.url.pathname, Astro.site ?? "https://rk-marquetry.ru").href;
+const shareImage = new URL(isHome ? "/share/flowers.jpg" : image.filename, siteUrl).href;
 
 ---
 <html lang="ru">
@@ -32,7 +34,15 @@ const siteUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
   <!-- Open Graph for Social Media -->
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description || 'Default description if none provided'} />
-  <meta property="og:image" content={image.filename} />
+  <meta property="og:image" content={shareImage} />
+  {isHome && (
+    <>
+      <meta property="og:image:type" content="image/jpeg" />
+      <meta property="og:image:width" content="1200" />
+      <meta property="og:image:height" content="630" />
+      <meta property="og:image:alt" content="Стеновые панели с цветами из шпона" />
+    </>
+  )}
   <meta property="og:url" content={siteUrl} />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content={title}  />
@@ -41,7 +51,7 @@ const siteUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url).href;
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description || 'Default description if none provided'} />
-  <meta name="twitter:image" content={image.filename} />
+  <meta name="twitter:image" content={shareImage} />
   <meta name="twitter:site" content="@your_twitter_handle" />
   <meta name="twitter:creator" content="@your_twitter_handle" />
 
