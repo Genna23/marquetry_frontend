@@ -1,18 +1,14 @@
 ---
-import { useStoryblokApi } from "@storyblok/astro";
-
-const storyblokApi = useStoryblokApi();
+import { fetchStory } from "../../../lib/sb";
 
 import ContactsForm from "./ContactsForm.astro";
 import ContactsItem from "./ContactsItem.astro";
 
-const config = await storyblokApi.get(`cdn/stories/config`, {
-    version: "draft",
-});
+const config = await fetchStory("config", true);
 
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 
-const base = config.data.story.content;
+const base = config.content;
 
 const { phone, email, address, work_hours, socials } = base;
 ---

@@ -7,6 +7,7 @@ import "../styles/global.css"
 const { heroImage, title = 'Маркетри', description, image, nav_links = [], logo, phone, base } = Astro.props
 
 const isHome = Astro.url.pathname === "/";
+const metrikaId = 116301445;
 const siteUrl = new URL(Astro.url.pathname, Astro.site ?? "https://rk-marquetry.ru").href;
 const shareImage = new URL(isHome ? "/share/flowers.jpg" : image.filename, siteUrl).href;
 
@@ -15,6 +16,34 @@ const shareImage = new URL(isHome ? "/share/flowers.jpg" : image.filename, siteU
  <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  {import.meta.env.PROD && (
+    <script is:inline data-counter={metrikaId}>
+      (() => {
+        if (location.hostname !== "rk-marquetry.ru") return;
+        const id = Number(document.currentScript.dataset.counter);
+        const src = "https://mc.yandex.ru/metrika/tag.js?id=" + id;
+        if (Array.from(document.scripts).some(script => script.src === src)) return;
+        window.ym = window.ym || function () {
+          (window.ym.a = window.ym.a || []).push(arguments);
+        };
+        window.ym.l = Date.now();
+        const tag = document.createElement("script");
+        tag.async = true;
+        tag.src = src;
+        document.head.appendChild(tag);
+        window.ym(id, "init", {
+          ssr: true,
+          webvisor: false,
+          clickmap: true,
+          ecommerce: "dataLayer",
+          referrer: document.referrer,
+          url: location.href,
+          accurateTrackBounce: true,
+          trackLinks: true
+        });
+      })();
+    </script>
+  )}
   {heroImage && (
     <>
       <link rel="preload" as="image" fetchpriority="high" media="(max-width: 640px)" href={imageUrl(heroImage, 960)} />
@@ -59,6 +88,11 @@ const shareImage = new URL(isHome ? "/share/flowers.jpg" : image.filename, siteU
   <meta name="theme-color" content="#ffffff">
 </head>
   <body>
+    {import.meta.env.PROD && process.env.CONTEXT === "production" && (
+      <noscript>
+        <div><img src={`https://mc.yandex.ru/watch/${metrikaId}`} style="position:absolute; left:-9999px;" alt="" /></div>
+      </noscript>
+    )}
     <main>
 
       <Navbar nav_links={nav_links} {logo} {phone}/>

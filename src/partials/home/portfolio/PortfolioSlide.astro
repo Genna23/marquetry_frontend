@@ -32,7 +32,7 @@ import PortfolioFooter from "./PortfolioFooter.astro";
       <h3 class="lg:text-start text-center">{card.shortTitle ? (
         <><span class="md:hidden">{card.shortTitle}</span><span class="hidden md:inline">{title}</span></>
       ) : title}</h3>
-      {(date || place || customer) && <div class="hidden lg:block">
+      {(date || place || customer) && <div class="text-sm lg:text-base">
         {date && <p><i>Дата: {date}</i></p>}
         {place && <p><i>Место: {place}</i></p>}
         {customer && <p><i>Заказчик: {customer}</i></p>}

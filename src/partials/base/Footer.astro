@@ -6,6 +6,11 @@ const {footer_title, footer_description, footer_text, phone, email, address, wor
 
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 
+const downloads = new Map([
+  ["скачать портфолио", "/downloads/portfolio.pdf"],
+  ["скачать каталог материалов", "/downloads/materials.pdf"],
+]);
+
 ---
 
 <footer class="bg-main-secondary py-10 rounded-t-2xl">
@@ -40,7 +45,10 @@ import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
         <span class="font-bold underline underline-offset-2">Клиенту</span>
         <ul>
           {
-            client.map(item => <li><a href={item.link.cached_url || '/'}>{item.label}</a></li>)
+            client.map(item => {
+              const pdf = downloads.get(item.label.trim().toLowerCase());
+              return <li><a href={pdf || item.link.cached_url || '/'} download={pdf ? true : undefined}>{item.label}</a></li>;
+            })
           }
         </ul>
       </div>

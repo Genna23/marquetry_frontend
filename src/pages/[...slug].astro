@@ -1,5 +1,6 @@
 ---
 import Base from "../layouts/Base.astro";
+import { normalizeDashes } from "../lib/sb";
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 import { useStoryblokApi } from "@storyblok/astro";
 
@@ -14,7 +15,7 @@ const [{ data }, config] = await Promise.all([
   storyblokApi.get("cdn/stories/config", { version: "draft" }),
 ]);
 
-const base = config.data.story.content
+const base = normalizeDashes(config.data.story.content)
 
 const story = data.story;
 
@@ -34,7 +35,7 @@ export async function getStaticPaths() {
   });
 }
 
-const { content } = story;
+const content = normalizeDashes(story.content);
 
 const { description, image, site_name } = base
 const heroImage = content.body[0]?.component === "hero"
