@@ -1,6 +1,8 @@
 ---
 import Button from './Button.astro'
 const { nav_links = [], logo, phone } = Astro.props
+// Keep future logo replacements from Storyblok intact.
+const brand = logo.src?.endsWith('/bfefeea643/_.svg') ? { ...logo, src: '/brand.svg' } : logo
 const tel = 'tel:' + phone.replace(/\s+/g, '')
 ---
 <header class="bg-main-light rounded-b-2xl">
@@ -10,7 +12,7 @@ const tel = 'tel:' + phone.replace(/\s+/g, '')
         <span></span><span></span><span></span>
       </button>
       <a href="/" class="brand" aria-label="На главную">
-        <img {...logo} loading="eager" class="w-full h-auto" />
+        <img {...brand} loading="eager" class="w-full h-auto" />
       </a>
       <nav class="desktop" aria-label="Основная навигация">
         {nav_links.map(e => <a href={e.slug}>{e.name}</a>)}
