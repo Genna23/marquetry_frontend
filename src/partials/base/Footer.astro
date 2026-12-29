@@ -1,6 +1,16 @@
 ---
 
 const { nav_links, base } = Astro.props;
+const footerLinks = [...nav_links];
+for (const [id, name] of [
+  ["pieces", "Мебель на заказ"],
+  ["cooperation", "Сотрудничество"],
+  ["contacts", "Контакты"],
+]) {
+  if (!footerLinks.some(link => link.slug.endsWith(`#${id}`))) {
+    footerLinks.push({ name, slug: `/#${id}` });
+  }
+}
   
 const {footer_title, footer_description, footer_text, phone, email, address, work_hours, client, privacy} = base
 
@@ -36,7 +46,7 @@ const downloads = new Map([
       <div class="min-w-0">
         <span class="font-bold underline underline-offset-2">Навигация</span>
         <ul>
-          {nav_links.map(nav_link => <li><a href={nav_link.slug}>{nav_link.name}</a></li>)}
+          {footerLinks.map(link => <li><a href={link.slug}>{link.name}</a></li>)}
         </ul>
       </div>
 
