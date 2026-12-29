@@ -12,7 +12,7 @@ const sizes = "(min-width: 1280px) min(30vw, 36rem), (min-width: 768px) 45vw, ca
 const picture = texture ? {
   src: `/materials/${texture}-1024.webp`,
   srcset: [640, 1024, 1400].map(w => `/materials/${texture}-${w}.webp ${w}w`).join(", "),
-  sizes, width: 1024, height: 819, alt: "",
+  sizes, width: 1024, height: 819, alt: title,
 } : getPictureValues(image, sizes)
 
 ---

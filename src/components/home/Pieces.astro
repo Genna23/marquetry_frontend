@@ -31,7 +31,7 @@ const pieces = [
             <img src={`/pieces/${id}-640.webp`}
               srcset={`/pieces/${id}-640.webp 640w, /pieces/${id}.webp ${width}w`}
               sizes="(max-width: 760px) 90vw, 30vw" {width} {height}
-              loading="lazy" decoding="async" alt="" />
+              loading="lazy" decoding="async" alt={detail} />
           </div>
           <div class="caption">
             <h3>{title}</h3>

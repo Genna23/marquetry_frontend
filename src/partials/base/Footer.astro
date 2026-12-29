@@ -47,7 +47,8 @@ const downloads = new Map([
           {
             client.map(item => {
               const pdf = downloads.get(item.label.trim().toLowerCase());
-              return <li><a href={pdf || item.link.cached_url || '/'} download={pdf ? true : undefined}>{item.label}</a></li>;
+              const href = pdf || item.link.cached_url || '/';
+              return <li><a href={href.startsWith('#') ? '/' + href : href} download={pdf ? true : undefined}>{item.label}</a></li>;
             })
           }
         </ul>

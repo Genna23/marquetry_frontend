@@ -128,8 +128,8 @@ main > section { scroll-margin-top:1rem; }
   min-height:clamp(24rem, calc(100svh - 11rem), 54rem);
   padding:clamp(1rem, 3vw, 2.5rem);
 }
-.hero-slider h2 { font-size:clamp(1.4rem, 6.45vw, 3.75rem); }
-.hero-slider h2 + p { margin-top:.75rem; }
+.hero-slider .h2 { font-size:clamp(1.4rem, 6.45vw, 3.75rem); }
+.hero-slider .h2 + p { margin-top:.75rem; }
 .hero-slider .splide__slide { height:auto; }
 .service-card { container-type:inline-size; }
 .service-card h3 { font-size:clamp(1.35rem, 9cqi, 2.5rem); }
@@ -142,7 +142,7 @@ footer ul { margin-top:.5rem; }
 #contact-form :is(input,textarea) { font-size:1rem; min-width:0; }
 #contact-form textarea { resize:vertical; }
 @media (min-width:1025px) {
-  .hero-slider h2 { font-size:clamp(2rem, 3.65vw, 3.75rem); }
+  .hero-slider .h2 { font-size:clamp(2rem, 3.65vw, 3.75rem); }
 }
 @media (max-width: 47.99rem) {
   .layout { width:calc(100% - 2rem); }
@@ -152,7 +152,7 @@ footer ul { margin-top:.5rem; }
 }
 @media (max-height: 32rem) and (orientation:landscape) {
   .hero-slider .content-overlay { min-height:18rem; padding:1.25rem; }
-  .hero-slider h2 { font-size:2rem; }
+  .hero-slider .h2 { font-size:2rem; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior:auto; }

@@ -34,7 +34,7 @@ const options = {
 
 <Splide options={options} class="hero-slider h-full">
     {
-        slides.map((slide) => (
+        slides.map((slide, index) => (
         
             <SplideSlide
                 class="h-full rounded-2xl"
@@ -44,7 +44,7 @@ const options = {
                     "--hero-large": `url("${imageUrl(slide.background, 1920)}")`,
                 }}
             >
-                <HeroSlide {slide} />
+                <HeroSlide {slide} first={index === 0} />
             </SplideSlide>
         ))
     }

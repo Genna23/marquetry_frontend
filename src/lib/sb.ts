@@ -17,10 +17,12 @@ export function normalizeDashes<T>(content: T): T {
   return copy
 }
 
-export async function fetchStory(slug: string, draft = false) {
+export const preview = import.meta.env.DEV || import.meta.env.STORYBLOK_IS_PREVIEW === 'true'
+
+export async function fetchStory(slug: string) {
   const api = useStoryblokApi()
   const { data } = await api.get(`cdn/stories/${slug}`, {
-    version: draft ? 'draft' : 'published',
+    version: preview ? 'draft' : 'published',
     resolve_links: 'url',
   })
   return { ...data.story, content: normalizeDashes(data.story.content) }

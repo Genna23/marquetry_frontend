@@ -1,14 +1,23 @@
 ---
+import { preview } from "../lib/sb";
 import { imageUrl } from "../lib/picture";
 import Footer from "../partials/base/Footer.astro"
 import Navbar from "../partials/base/Navbar.astro"
 import "../styles/global.css"
 
-const { heroImage, title = 'Маркетри', description, image, nav_links = [], logo, phone, base } = Astro.props
+const { project, heroImage, title = 'Маркетри', description, image, nav_links = [], logo, phone, base } = Astro.props
 
 const isHome = Astro.url.pathname === "/";
 const metrikaId = 116301445;
-const siteUrl = new URL(Astro.url.pathname, Astro.site ?? "https://rk-marquetry.ru").href;
+const siteUrl = new URL(Astro.url.pathname, Astro.site).href;
+const home = new URL("/", siteUrl).href;
+const summary = description || base.description || title;
+const schema = {
+  "@context": "https://schema.org",
+  "@type": project ? "CreativeWork" : "WebPage",
+  name: project || title, url: siteUrl, description: summary,
+  publisher: { "@type": "Organization", name: base.site_name, url: home, telephone: phone },
+};
 const shareImage = new URL(isHome ? "/share/flowers.jpg" : image.filename, siteUrl).href;
 
 ---
@@ -53,16 +62,16 @@ const shareImage = new URL(isHome ? "/share/flowers.jpg" : image.filename, siteU
   <link rel="preload" href="/fonts/Anticva-Regular.woff" as="font" type="font/woff" crossorigin="anonymous">
   <link rel="preload" href="/fonts/montserrat/Montserrat.woff" as="font" type="font/woff" crossorigin="anonymous">
   <title>{title}</title>
-  <meta name="description" content={description || 'Default description if none provided'}>
+  <meta name="description" content={summary}>
   <meta name="yandex-verification" content="e1194e1ee6a67851" />
-  <meta name="robots" content="index, follow">
+  <meta name="robots" content={preview ? "noindex, nofollow" : "index, follow"}>
   <link rel="canonical" href={siteUrl}>
 
-   <link rel="icon" type="image/x-icon" href="/favicon.svg">
+   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
 
   <!-- Open Graph for Social Media -->
   <meta property="og:title" content={title} />
-  <meta property="og:description" content={description || 'Default description if none provided'} />
+  <meta property="og:description" content={summary} />
   <meta property="og:image" content={shareImage} />
   {isHome && (
     <>
@@ -74,15 +83,22 @@ const shareImage = new URL(isHome ? "/share/flowers.jpg" : image.filename, siteU
   )}
   <meta property="og:url" content={siteUrl} />
   <meta property="og:type" content="website" />
-  <meta property="og:site_name" content={title}  />
+  <meta property="og:site_name" content={base.site_name} />
 
   <!-- Twitter Card for Twitter -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
-  <meta name="twitter:description" content={description || 'Default description if none provided'} />
+  <meta name="twitter:description" content={summary} />
   <meta name="twitter:image" content={shareImage} />
-  <meta name="twitter:site" content="@your_twitter_handle" />
-  <meta name="twitter:creator" content="@your_twitter_handle" />
+  <script type="application/ld+json" is:inline set:html={JSON.stringify({
+    ...schema, image: shareImage
+  }).replaceAll("<", "\\u003c")} />
+  {project && <script type="application/ld+json" is:inline set:html={JSON.stringify({
+    "@context": "https://schema.org", "@type": "BreadcrumbList",
+    itemListElement: ["Главная", "Портфолио", project].map((name, i) => ({
+      "@type": "ListItem", position: i + 1, name, item: [home, home + "#portfolio", siteUrl][i]
+    }))
+  }).replaceAll("<", "\\u003c")} />}
 
   <!-- Theme Color for Mobile -->
   <meta name="theme-color" content="#ffffff">

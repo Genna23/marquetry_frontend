@@ -1,4 +1,5 @@
-export const workUrl = card => `/works/${card._uid}/`;
+export const workSlug = card => card._uid === cabinetId ? "kabinet" : card._uid;
+export const workUrl = card => `/works/${workSlug(card)}/`;
 
 const benik = {
   _uid: "benik",

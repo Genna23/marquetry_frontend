@@ -1,33 +1,18 @@
 ---
 import Base from "../layouts/Base.astro";
-import { normalizeDashes } from "../lib/sb";
+import { fetchStory, fetchAllLinks } from "../lib/sb";
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
-import { useStoryblokApi } from "@storyblok/astro";
 
 import getPictureValues from '../lib/picture'
 
 const { slug } = Astro.params;
 
-const storyblokApi = useStoryblokApi();
-
-const [{ data }, config] = await Promise.all([
-  storyblokApi.get(`cdn/stories/${slug || "home"}`, { version: "draft" }),
-  storyblokApi.get("cdn/stories/config", { version: "draft" }),
-]);
-
-const base = normalizeDashes(config.data.story.content)
-
-const story = data.story;
+const [story, config] = await Promise.all([fetchStory(slug || "home"), fetchStory("config")]);
+const base = config.content;
 
 export async function getStaticPaths() {
-  const storyblokApi = useStoryblokApi();
-
-  const { data } = await useStoryblokApi().get(`cdn/links`, {
-    version: process.env.STORYBLOK_IS_PREVIEW === 'true' ? 'draft' : 'published',
-    resolve_links: 'url',
-  });
-
-  return Object.values(data.links).filter((e) => e.slug !== "config").map((e) => {
+  const links = await fetchAllLinks();
+  return Object.values(links).filter(e => !e.is_folder && e.slug !== "config").map((e) => {
     return {
       params: { slug: e.slug === "home" ? undefined : e.slug },
       props: { slug: e.slug },
@@ -35,7 +20,7 @@ export async function getStaticPaths() {
   });
 }
 
-const content = normalizeDashes(story.content);
+const content = story.content;
 
 const { description, image, site_name } = base
 const heroImage = content.body[0]?.component === "hero"

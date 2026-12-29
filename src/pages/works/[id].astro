@@ -3,24 +3,24 @@ import Base from "../../layouts/Base.astro";
 import { renderRichText } from "@storyblok/astro";
 import { fetchStory } from "../../lib/sb";
 import picture from "../../lib/picture";
-import { portfolioCards, projectPhotos } from "../../lib/portfolio";
+import { portfolioCards, projectPhotos, workSlug } from "../../lib/portfolio";
 
 export async function getStaticPaths() {
-  const home = await fetchStory("home", true);
+  const home = await fetchStory("home");
   const cards = home.content.body
     .filter(block => block.component === "portfolio")
     .flatMap(block => block.cards);
-  return portfolioCards(cards).map(card => ({ params: { id: card._uid }, props: { home } }));
+  return portfolioCards(cards).map(card => ({ params: { id: workSlug(card) }, props: { home } }));
 }
 
 const [home, config] = await Promise.all([
-  Astro.props.home ?? fetchStory("home", true),
-  fetchStory("config", true)
+  Astro.props.home ?? fetchStory("home"),
+  fetchStory("config")
 ]);
 const base = config.content;
 const blocks = home.content.body;
 const cards = portfolioCards(blocks.filter(b => b.component === "portfolio").flatMap(b => b.cards));
-const index = cards.findIndex(c => c._uid === Astro.params.id);
+const index = cards.findIndex(c => workSlug(c) === Astro.params.id);
 if (index < 0) return Astro.redirect("/#portfolio");
 const card = cards[index];
 const photos = projectPhotos(card);
@@ -31,13 +31,13 @@ const text = card.description?.content?.length || (typeof card.description === "
 const nav_links = blocks.filter(b => b.show_in_nav).map(b => ({name:b.nav_name, slug:`/#${b.component}`}));
 const number = n => String(n).padStart(2, "0");
 ---
-<Base title={`${card.title} - ${base.site_name}`} image={cover ?? base.image}
+<Base project={card.title} title={`${card.title} - ${base.site_name}`} image={cover ?? base.image}
   description={[card.title, card.place, card.date].filter(Boolean).join(" · ")}
   {base} {nav_links} logo={picture(base.logo)} phone={base.phone}>
   <article>
     <div class="layout">
       <div class="line eyebrow">
-        <a href="/#portfolio">← Портфолио</a>
+        <nav aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href="/#portfolio">Портфолио</a></nav>
         <span>Проект № {number(index+1)}</span>
       </div>
       <div class="intro">

@@ -4,7 +4,7 @@ import { fetchStory } from "../../../lib/sb";
 import ContactsForm from "./ContactsForm.astro";
 import ContactsItem from "./ContactsItem.astro";
 
-const config = await fetchStory("config", true);
+const config = await fetchStory("config");
 
 import StoryblokComponent from "@storyblok/astro/StoryblokComponent.astro";
 

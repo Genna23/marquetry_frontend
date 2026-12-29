@@ -23,6 +23,7 @@ import PortfolioFooter from "./PortfolioFooter.astro";
   <div class="relative w-full overflow-hidden rounded-2xl aspect-[5/3] lg:order-last lg:my-auto">
     <img
       {...getPictureValues(image, "(min-width: 1024px) 45vw, 90vw")}
+      alt={image.alt || title}
       class="absolute inset-0 w-full h-full object-cover"
       loading="lazy" decoding="async"
     />
